@@ -26,24 +26,24 @@ def log(message: str) -> None:
         f.write(message + "\n")
 
 def process_pdf(source_file: Path, dest_dir: Path) -> Path:
-    # Utilisation de l'API Python native d'ocrmypdf pour le Cloud (plus sûr)
     dest_file = dest_dir / source_file.name
     ocrmypdf.ocr(
-        source_file,       # 1er argument positionnel : input
-        dest_file,         # 2ème argument positionnel : output
+        source_file,       
+        dest_file,         
         deskew=True,
         rotate_pages=True,
-        skip_text=True,
+        force_ocr=True,    # On force l'OCR partout, même s'il y a déjà du texte raté
+        language="fra",    # On indique explicitement que c'est du français
         jobs=4
     )
     log(f"[OK][PDF] {source_file.name} traité.")
     return dest_file
 
 def process_image(source_file: Path, dest_dir: Path) -> Path:
-    # Appel de Tesseract installé sur le serveur Linux
     output_base = str(dest_dir / source_file.stem)
     subprocess.run(
-        [TESSERACT_EXE, str(source_file), output_base, "pdf"],
+        # On ajoute "-l", "fra" pour forcer Tesseract en français
+        [TESSERACT_EXE, "-l", "fra", str(source_file), output_base, "pdf"],
         check=True,
     )
     dest_file = Path(output_base + ".pdf")
